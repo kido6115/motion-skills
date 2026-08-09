@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATTENTION</title>
+<style>
+  :root{
+    --bg:#07080a; --card:#0c0e11; --line:#1c2027; --faint:#2a2f38;
+    --dim:#5f6874; --ink:#c9d1d9;
+    --green:#6ee7a0; --blue:#7ab8f5; --amber:#e0b155; --violet:#b9a0f0;
+    --mono: ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--mono)}
+  body{display:grid;place-items:center;min-height:100vh;padding:30px}
+  .card{
+    --a:var(--green); width:330px; background:var(--card);
+    border:1px solid color-mix(in srgb,var(--a) 20%, var(--line));
+    border-radius:12px; padding:14px 15px 13px; display:flex; flex-direction:column; min-height:238px;
+  }
+  .card[data-accent=blue]{--a:var(--blue)} .card[data-accent=amber]{--a:var(--amber)}
+  .card[data-accent=violet]{--a:var(--violet)}
+  .card>header{display:flex;align-items:center;gap:9px;padding-bottom:11px;border-bottom:1px solid var(--line)}
+  .idx{width:21px;height:21px;flex:0 0 21px;border:1px solid color-mix(in srgb,var(--a) 55%,transparent);
+       border-radius:50%;display:grid;place-items:center;font-size:9.5px;color:var(--a)}
+  .card h2{margin:0;font-size:14px;font-weight:600;letter-spacing:.09em;color:#e7edf5}
+  .viz{flex:1;display:flex;flex-direction:column;justify-content:center;gap:7px;padding:14px 0 10px}
+  .note{margin:0;font-size:9.5px;color:var(--dim);text-align:center}
+  .note.split{display:flex;justify-content:space-between;text-align:left}
+  .caption{margin:9px 0 4px;font-size:12px;color:var(--ink)}
+  .ask{margin:0;font-size:11.5px;color:color-mix(in srgb,var(--a) 70%, var(--dim))}
+
+.mtx{display:flex;flex-direction:column;gap:2px;align-items:center}
+.mrow{display:flex;gap:2px}
+.mrow i{width:13px;height:13px;border-radius:2px;background:var(--a);transition:opacity .2s}
+</style></head>
+<body>
+<article class="card" data-accent="amber">
+  <header><span class="idx">15</span><h2>ATTENTION</h2></header>
+  <div class="viz">
+    <p class="note" data-seed=""></p>
+    <p class="note" data-seed="each token sees only what came before"></p>
+  </div>
+  <p class="caption">who attends to whom</p>
+  <p class="ask">? why is the top half empty?</p>
+</article>
+<script>
+const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
+const saw=(t,p)=>(t%p)/p;
+const pingpong=(t,p)=>{const q=saw(t,p);return q<.5?q*2:2-q*2};
+const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function matrix({ n = 8, period = 6, causal = true, readout = null }) {
+  const node = el('div', 'mtx');
+  const cellsArr = [];
+  for (let i = 0; i < n; i++) {
+    const row = el('div', 'mrow');
+    for (let j = 0; j < n; j++) { const c = el('i'); row.appendChild(c); cellsArr.push({ c, i, j }); }
+    node.appendChild(row);
+  }
+  const w = cellsArr.map(({ i, j }) =>
+    Math.exp(-Math.abs(i - j) * .6) * (.4 + .6 * Math.abs(Math.sin(i * 1.7 + j * 2.3))));
+  return { node, tick(t) {
+    const rows = Math.min(n, Math.floor(saw(t, period) * (n + 1)));
+    cellsArr.forEach((o, k) => {
+      const visible = o.i < rows && (!causal || o.j <= o.i);
+      o.c.style.opacity = visible ? (.12 + w[k] * .88) : .05;
+    });
+    if (readout) readout(rows, n);
+  }};
+}
+
+const card=document.querySelector('.card'), viz=card.querySelector('.viz');
+const noteEls=[...card.querySelectorAll('.note')];
+const paint=(p,txt)=>{const parts=String(txt??'').split('||');
+  p.className=parts.length>1?'note split':'note'; p.textContent='';
+  if(parts.length>1)parts.forEach(x=>p.appendChild(el('span',null,x))); else p.textContent=parts[0];};
+noteEls.forEach((p,i)=>paint(p,p.dataset.seed||''));
+const ctx={setNote:(i,txt)=>{if(noteEls[i])paint(noteEls[i],txt)}};
+const inst=matrix({ n: 8, period: 6, causal: true,
+        readout: (r, n) => ctx.setNote(0, `query ${r} / ${n}||keys \u2264 query`) });
+viz.insertBefore(inst.node,viz.firstChild);
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){inst.tick(3.2);}
+else{const t0=performance.now();(function loop(now){inst.tick((now-t0)/1000);requestAnimationFrame(loop)})(t0);}
+</script>
+</body></html>

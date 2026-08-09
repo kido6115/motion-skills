@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QUANTIZATION</title>
+<style>
+  :root{
+    --bg:#07080a; --card:#0c0e11; --line:#1c2027; --faint:#2a2f38;
+    --dim:#5f6874; --ink:#c9d1d9;
+    --green:#6ee7a0; --blue:#7ab8f5; --amber:#e0b155; --violet:#b9a0f0;
+    --mono: ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--mono)}
+  body{display:grid;place-items:center;min-height:100vh;padding:30px}
+  .card{
+    --a:var(--green); width:330px; background:var(--card);
+    border:1px solid color-mix(in srgb,var(--a) 20%, var(--line));
+    border-radius:12px; padding:14px 15px 13px; display:flex; flex-direction:column; min-height:238px;
+  }
+  .card[data-accent=blue]{--a:var(--blue)} .card[data-accent=amber]{--a:var(--amber)}
+  .card[data-accent=violet]{--a:var(--violet)}
+  .card>header{display:flex;align-items:center;gap:9px;padding-bottom:11px;border-bottom:1px solid var(--line)}
+  .idx{width:21px;height:21px;flex:0 0 21px;border:1px solid color-mix(in srgb,var(--a) 55%,transparent);
+       border-radius:50%;display:grid;place-items:center;font-size:9.5px;color:var(--a)}
+  .card h2{margin:0;font-size:14px;font-weight:600;letter-spacing:.09em;color:#e7edf5}
+  .viz{flex:1;display:flex;flex-direction:column;justify-content:center;gap:7px;padding:14px 0 10px}
+  .note{margin:0;font-size:9.5px;color:var(--dim);text-align:center}
+  .note.split{display:flex;justify-content:space-between;text-align:left}
+  .caption{margin:9px 0 4px;font-size:12px;color:var(--ink)}
+  .ask{margin:0;font-size:11.5px;color:color-mix(in srgb,var(--a) 70%, var(--dim))}
+
+.box{height:44px;display:flex;align-items:center}
+.box i{height:38px;border:1px solid color-mix(in srgb,var(--a) 45%,transparent);border-radius:5px;
+       background:color-mix(in srgb,var(--a) 10%,transparent);display:grid;place-items:center;
+       font-size:11px;color:#dbe4ee;transition:width .5s cubic-bezier(.4,0,.2,1)}
+</style></head>
+<body>
+<article class="card" data-accent="violet">
+  <header><span class="idx">10</span><h2>QUANTIZATION</h2></header>
+  <div class="viz">
+    <p class="note" data-seed=""></p>
+    <p class="note" data-seed=""></p>
+  </div>
+  <p class="caption">FP16 to INT8 or INT4</p>
+  <p class="ask">? what do you lose?</p>
+</article>
+<script>
+const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
+const saw=(t,p)=>(t%p)/p;
+const pingpong=(t,p)=>{const q=saw(t,p);return q<.5?q*2:2-q*2};
+const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function sizeBox({ states, period = 5, readout = null }) {
+  const node = el('div', 'box');
+  const b = el('i'); node.appendChild(b);
+  return { node, tick(t) {
+    const s = states[Math.floor(saw(t, period) * states.length) % states.length];
+    b.style.width = (s.w * 100) + '%';
+    b.textContent = s.label;
+    if (readout) readout(s);
+  }};
+}
+
+const card=document.querySelector('.card'), viz=card.querySelector('.viz');
+const noteEls=[...card.querySelectorAll('.note')];
+const paint=(p,txt)=>{const parts=String(txt??'').split('||');
+  p.className=parts.length>1?'note split':'note'; p.textContent='';
+  if(parts.length>1)parts.forEach(x=>p.appendChild(el('span',null,x))); else p.textContent=parts[0];};
+noteEls.forEach((p,i)=>paint(p,p.dataset.seed||''));
+const ctx={setNote:(i,txt)=>{if(noteEls[i])paint(noteEls[i],txt)}};
+const inst=sizeBox({ period: 5, states: [
+          { label: 'FP16', w: 1,   gb: 16, q: '1.00' },
+          { label: 'INT8', w: .5,  gb: 8,  q: '0.99' },
+          { label: 'INT4', w: .25, gb: 4,  q: '0.96' } ],
+        readout: s => { ctx.setNote(0, `same weights||${s.gb} GB`);
+                        ctx.setNote(1, `quality ${s.q} · fits a smaller GPU`); } });
+viz.insertBefore(inst.node,viz.firstChild);
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){inst.tick(3.2);}
+else{const t0=performance.now();(function loop(now){inst.tick((now-t0)/1000);requestAnimationFrame(loop)})(t0);}
+</script>
+</body></html>
