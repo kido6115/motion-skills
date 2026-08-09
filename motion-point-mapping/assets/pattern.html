@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>落點映射 · point mapping</title>
+<style>
+:root{--bg:#080A09;--card:#0D100E;--line:rgba(255,255,255,.075);--tx:#E4EAE0;--dim:#7C857A;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;--a:#6FA8DC}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--mono);-webkit-font-smoothing:antialiased}
+body{min-height:100vh;display:grid;place-items:center;padding:28px 16px}
+.card{width:min(360px,100%);background:var(--card);border:1px solid color-mix(in srgb,var(--a) 26%,transparent);
+  border-radius:7px;padding:13px 14px 14px}
+.card header{display:flex;align-items:center;gap:9px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.num{width:19px;height:19px;flex:none;border:1px solid color-mix(in srgb,var(--a) 55%,transparent);border-radius:50%;
+  display:grid;place-items:center;font-size:8.5px;color:var(--a)}
+.card h2{margin:0;font-size:12.5px;font-weight:600;letter-spacing:.11em}
+.viz{height:104px;position:relative;display:flex;align-items:center;justify-content:center}
+.micro{margin:2px 0 10px;font-size:9.5px;color:#5E665C;text-align:center}
+.take{margin:0 0 4px;font-size:11.5px;line-height:1.5}
+.q{margin:0;font-size:11.5px;color:var(--a);line-height:1.5}
+.wire{position:absolute;left:9%;right:9%;height:1px;background:rgba(255,255,255,.13)}
+.trav{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--a);box-shadow:0 0 9px var(--a);
+  margin-left:-3.5px;margin-top:-3.5px}
+.pill{border:1px solid rgba(255,255,255,.22);border-radius:4px;padding:3px 8px;font-size:9.5px;color:#B9C2B5;background:var(--card)}
+.v05{width:100%}
+.v05 .chip{position:absolute;left:4%;top:50%;transform:translateY(-50%)}
+.space{position:absolute;right:3%;top:6%;bottom:6%;width:52%;border:1px solid rgba(255,255,255,.1);border-radius:4px}
+.space i{position:absolute;width:4px;height:4px;border-radius:50%;background:#4E7FA8}
+.t05{animation:embed 4.6s infinite}
+@keyframes embed{0%,16%{left:17%;top:50%}44%,100%{left:72%;top:38%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<article class="card">
+  <header><span class="num">05</span><h2>落點映射</h2></header>
+  <div class="viz v05">
+    <span class="pill chip">"refund"</span>
+    <div class="space">
+      <i style="left:22%;top:30%"></i><i style="left:58%;top:22%"></i><i style="left:70%;top:52%"></i>
+      <i style="left:36%;top:66%"></i><i style="left:80%;top:70%"></i><i style="left:16%;top:78%"></i>
+    </div>
+    <i class="trav t05"></i>
+  </div>
+  <p class="micro">一個詞飛進空間變成一個點</p>
+  <p class="take">表達「轉換成另一種表示」</p>
+  <p class="q">? 適合：編碼、投影、分群</p>
+</article>
+</body>
+</html>
